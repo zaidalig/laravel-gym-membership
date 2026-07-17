@@ -1,0 +1,17 @@
+@extends('layouts.app')
+@section('title','Dashboard')@section('page_title','Gym Dashboard')
+@section('content')
+<div class="row g-4 mb-4">
+@foreach([['Members',$stats['members'],'address-card','info'],['Active Memberships',$stats['active_memberships'],'id-card-clip','success'],['Active Plans',$stats['plans'],'tags','primary'],['Classes Today',$stats['classes_today'],'person-running','warning'],['Expiring Soon',$stats['expiring_soon'],'triangle-exclamation','danger'],['Revenue (Month)','$'.number_format($stats['revenue_this_month'],2),'money-bill-wave','secondary']] as $s)
+<div class="col-md-4 col-xl"><div class="card stat-card card-{{ $s[3] }} p-3"><div class="d-flex justify-content-between"><div><div class="text-muted small">{{ $s[0] }}</div><h3 class="fw-bold mb-0">{{ $s[1] }}</h3></div><div class="card-icon bg-{{ $s[3] }}-subtle text-{{ $s[3] }}"><i class="fa-solid fa-{{ $s[2] }}"></i></div></div></div></div>
+@endforeach
+</div>
+<div class="row g-4">
+<div class="col-lg-6"><div class="card card-table border-0"><div class="card-header bg-white fw-bold">Upcoming Classes</div><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th>Class</th><th>Trainer</th><th>Schedule</th></tr></thead><tbody>@forelse($upcomingClasses as $c)<tr><td>{{ $c->title }}</td><td>{{ $c->trainer?->name ?? '-' }}</td><td>{{ $c->schedule_at->format('M d, Y H:i') }}</td></tr>@empty<tr><td colspan="3" class="text-center py-3 text-muted">No upcoming classes.</td></tr>@endforelse</tbody></table></div></div></div>
+<div class="col-lg-6"><div class="card card-table border-0"><div class="card-header bg-white fw-bold">Memberships Expiring Soon</div><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th>Member</th><th>Plan</th><th>Ends</th></tr></thead><tbody>@forelse($expiringMemberships as $m)<tr><td>{{ $m->member->name }}</td><td>{{ $m->plan?->name ?? '-' }}</td><td><span class="badge bg-warning-subtle text-warning">{{ $m->end_date->format('M d, Y') }}</span></td></tr>@empty<tr><td colspan="3" class="text-center py-3 text-muted">Nothing expiring soon.</td></tr>@endforelse</tbody></table></div></div></div>
+</div>
+<div class="row g-4 mt-4">
+<div class="col-lg-6"><div class="card card-table border-0"><div class="card-header bg-white fw-bold">Recent Payments</div><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th>Member</th><th>Amount</th><th>Paid</th></tr></thead><tbody>@forelse($recentPayments as $p)<tr><td>{{ $p->membership->member->name }}</td><td>${{ number_format($p->amount,2) }}</td><td>{{ $p->paid_at->format('M d, Y') }}</td></tr>@empty<tr><td colspan="3" class="text-center py-3 text-muted">No payments yet.</td></tr>@endforelse</tbody></table></div></div></div>
+<div class="col-lg-6"><div class="card card-table border-0"><div class="card-header bg-white fw-bold">Latest Activity</div><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th>Action</th><th>Description</th><th>When</th></tr></thead><tbody>@forelse($recentLogs as $log)<tr><td><span class="badge bg-light text-dark border">{{ $log->action }}</span></td><td>{{ $log->description }}</td><td class="text-muted small">{{ $log->created_at->diffForHumans() }}</td></tr>@empty<tr><td colspan="3" class="text-center py-3 text-muted">No activity yet.</td></tr>@endforelse</tbody></table></div></div></div>
+</div>
+@endsection
